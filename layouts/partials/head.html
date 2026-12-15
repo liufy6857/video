@@ -25,7 +25,7 @@
   {{- $embed := "" }}
   {{- if $isVideo }}
     {{- if eq $platform "bilibili" }}{{ $embed = printf "https://player.bilibili.com/player.html?bvid=%s&autoplay=0&high_quality=1&danmaku=0" .Params.video_id }}{{ end }}
-    {{- if eq $platform "youtube" }}{{ $embed = printf "https://www.youtube.com/embed/%s" .Params.video_id }}{{ end }}
+    {{- if eq $platform "youtube" }}{{ if .Params.playlist }}{{ $embed = printf "https://www.youtube.com/embed/videoseries?list=%s" .Params.video_id }}{{ else }}{{ $embed = printf "https://www.youtube.com/embed/%s" .Params.video_id }}{{ end }}{{ end }}
   {{- end }}
 
   {{- /* Open Graph */}}

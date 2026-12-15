@@ -15,7 +15,11 @@
       {{- if eq $platform "bilibili" }}
       <iframe src="https://player.bilibili.com/player.html?bvid={{ .Params.video_id }}&autoplay=0&high_quality=1&danmaku=0" title="{{ .Title }} 播放器" allowfullscreen loading="lazy"></iframe>
       {{- else if eq $platform "youtube" }}
+      {{- if .Params.playlist }}
+      <iframe src="https://www.youtube.com/embed/videoseries?list={{ .Params.video_id }}" title="{{ .Title }} 播放器" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>
+      {{- else }}
       <iframe src="https://www.youtube.com/embed/{{ .Params.video_id }}" title="{{ .Title }} 播放器" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>
+      {{- end }}
       {{- end }}
     </div>
     <div class="prose">
@@ -24,7 +28,11 @@
     {{- if eq $platform "bilibili" }}
     <a class="source-link" href="https://www.bilibili.com/video/{{ .Params.video_id }}/" target="_blank" rel="noopener noreferrer">播放器无法使用？前往 Bilibili 观看 ↗</a>
     {{- else if eq $platform "youtube" }}
+    {{- if .Params.playlist }}
+    <a class="source-link" href="https://www.youtube.com/playlist?list={{ .Params.video_id }}" target="_blank" rel="noopener noreferrer">播放器无法使用？前往 YouTube 播放列表 ↗</a>
+    {{- else }}
     <a class="source-link" href="https://www.youtube.com/watch?v={{ .Params.video_id }}" target="_blank" rel="noopener noreferrer">播放器无法使用？前往 YouTube 观看 ↗</a>
+    {{- end }}
     {{- end }}
   </article>
 {{- else }}
