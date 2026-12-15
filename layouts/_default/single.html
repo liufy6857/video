@@ -16,7 +16,7 @@
       <iframe id="player-frame" src="https://player.bilibili.com/player.html?bvid={{ .Params.video_id }}&autoplay=0&high_quality=1&danmaku=0" title="{{ .Title }} 播放器" allowfullscreen loading="lazy"></iframe>
       {{- else if eq $platform "youtube" }}
       {{- if .Params.playlist }}
-      <iframe src="https://www.youtube.com/embed/videoseries?list={{ .Params.video_id }}" title="{{ .Title }} 播放器" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>
+      <iframe id="player-frame" src="https://www.youtube.com/embed/videoseries?list={{ .Params.video_id }}" title="{{ .Title }} 播放器" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>
       {{- else }}
       <iframe src="https://www.youtube.com/embed/{{ .Params.video_id }}" title="{{ .Title }} 播放器" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>
       {{- end }}
@@ -35,7 +35,21 @@
       </div>
     </nav>
     {{- else if and (eq $platform "youtube") .Params.playlist }}
-    <p class="playlist-hint">▶ 这是播放列表，点击播放器右上角 ☰ 图标即可切换整个列表中的视频。</p>
+      {{- if .Params.videos }}
+      <nav class="playlist" aria-label="播放列表" data-kind="youtube">
+        <p class="playlist-head">播放列表 <span>共 {{ len .Params.videos }} 个视频 · 点击切换</span></p>
+        <div class="playlist-grid">
+        {{- range $i, $v := .Params.videos }}
+          <button type="button" class="playlist-item{{ if eq $i 0 }} active{{ end }}" data-vid="{{ $v.id }}">
+            <span class="playlist-num" aria-hidden="true">{{ add $i 1 }}</span>
+            <span class="playlist-title">{{ $v.title }}</span>
+          </button>
+        {{- end }}
+        </div>
+      </nav>
+      {{- else }}
+      <p class="playlist-hint">▶ 这是播放列表，点击播放器右上角 ☰ 图标即可切换整个列表中的视频。</p>
+      {{- end }}
     {{- end }}
     <div class="prose">
       {{ .Content }}
