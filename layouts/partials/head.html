@@ -1,0 +1,72 @@
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  {{- $isVideo := and (eq .Kind "page") (eq .Section "videos") }}
+  {{- $platform := "" }}{{ if $isVideo }}{{ $platform = index .Params.platforms 0 }}{{ end }}
+  {{- $platformName := $platform }}{{ with index hugo.Data.platforms $platform }}{{ with .name }}{{ $platformName = . }}{{ end }}{{ end }}
+
+  <title>{{ if .IsHome }}{{ site.Title }}{{ else }}{{ .Title }} | {{ site.Title }}{{ end }}</title>
+  {{- $desc := or .Description .Summary site.Params.description }}
+  {{- $desc = $desc | plainify | replaceRE "[[:space:]]+" " " | strings.TrimSpace | truncate 155 }}
+  <meta name="description" content="{{ $desc }}">
+  <meta name="author" content="{{ site.Params.author | default site.Title }}">
+  <meta name="theme-color" content="#0a0a14">
+  <meta name="color-scheme" content="light dark">
+  {{- $canonical := or (.Params.canonical) .Permalink }}
+  <link rel="canonical" href="{{ $canonical }}">
+  <link rel="icon" type="image/svg+xml" href="{{ "favicon.svg" | relURL }}">
+  {{- with .OutputFormats.Get "RSS" }}<link rel="alternate" type="application/rss+xml" href="{{ .RelPermalink }}" title="{{ site.Title }}">{{ end }}
+
+  {{- /* 封面：视频取 bundle 里的 cover 图，其余用默认 og 图 */}}
+  {{- $cover := "images/og-image.png" }}
+  {{- if $isVideo }}{{ with .Resources.GetMatch "cover*" }}{{ $cover = .RelPermalink }}{{ end }}{{ end }}
+
+  {{- /* 计算内嵌地址(视频页) */}}
+  {{- $embed := "" }}
+  {{- if $isVideo }}
+    {{- if eq $platform "bilibili" }}{{ $embed = printf "https://player.bilibili.com/player.html?bvid=%s&autoplay=0&high_quality=1&danmaku=0" .Params.video_id }}{{ end }}
+    {{- if eq $platform "youtube" }}{{ $embed = printf "https://www.youtube.com/embed/%s" .Params.video_id }}{{ end }}
+  {{- end }}
+
+  {{- /* Open Graph */}}
+  <meta property="og:type" content="{{ if $isVideo }}video.other{{ else }}website{{ end }}">
+  <meta property="og:title" content="{{ if .IsHome }}{{ site.Title }}{{ else }}{{ .Title }}{{ end }}">
+  <meta property="og:description" content="{{ $desc }}">
+  <meta property="og:url" content="{{ $canonical }}">
+  <meta property="og:site_name" content="{{ site.Title }}">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:image" content="{{ $cover | absURL }}">
+  {{- with $embed }}<meta property="og:video" content="{{ . }}">{{ end }}
+
+  {{- /* Twitter */}}
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{ if .IsHome }}{{ site.Title }}{{ else }}{{ .Title }}{{ end }}">
+  <meta name="twitter:description" content="{{ $desc }}">
+  <meta name="twitter:image" content="{{ $cover | absURL }}">
+
+  {{- /* 明暗主题初始化(避免 FOUC) */}}
+  <script>
+    (function () {
+      try {
+        var m = localStorage.getItem('omom-video-theme') || 'dark';
+        if (m === 'auto') m = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.dataset.theme = m;
+      } catch (e) { document.documentElement.dataset.theme = 'dark'; }
+    })();
+  </script>
+
+  {{- /* JSON-LD 结构化数据 */}}
+  {{- if $isVideo }}
+  <script type="application/ld+json">
+  {{- dict "@context" "https://schema.org" "@type" "VideoObject" "name" .Title "description" $desc "thumbnailUrl" ($cover | absURL) "uploadDate" (.Date.Format "2006-01-02T15:04:05-07:00") "embedUrl" $embed | jsonify | safeJS }}
+  </script>
+  {{- else if .IsHome }}
+  <script type="application/ld+json">
+  {{- dict "@context" "https://schema.org" "@type" "WebSite" "name" site.Title "url" site.Home.Permalink "description" $desc | jsonify | safeJS }}
+  </script>
+  {{- end }}
+
+  {{- $css := resources.Get "css/main.css" | resources.Minify | resources.Fingerprint }}
+  <link rel="preload" href="{{ $css.RelPermalink }}" as="style">
+  <link rel="stylesheet" href="{{ $css.RelPermalink }}">
+</head>

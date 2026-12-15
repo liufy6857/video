@@ -1,0 +1,15 @@
+baseURL: "https://video.omom.cc/"
+languageCode: "zh-cn"
+title: "Omom 视频集"
+hasCJKLanguage: true
+enableEmoji: true
+
+# 平台作为分类法(platform -> /platforms/)
+taxonomies:
+  platform: platforms
+
+params:
+  author: "FengyuanLiu"
+  description: "Omom 的视频集 — 汇集 Bilibili、YouTube 的短视频与技术分享，记录精彩瞬间。"
+  blogURL: "https://blog.omom.cc/"
+  homeURL: "https://omom.cc/"

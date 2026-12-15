@@ -1,0 +1,46 @@
+{{- define "main" }}
+{{- $videos := where site.RegularPages "Section" "videos" }}
+{{- $videos := $videos.ByDate.Reverse }}
+<div class="container">
+  {{- range first 1 $videos }}
+  {{- $featured := . }}
+  {{- $cover := "" }}{{ with $featured.Resources.GetMatch "cover*" }}{{ $cover = .RelPermalink }}{{ end }}
+  {{- $platform := index $featured.Params.platforms 0 }}
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="eyebrow"><span class="status-dot" aria-hidden="true"></span> A LITTLE SPACE FOR GOOD MOMENTS</p>
+      <h1>把精彩瞬间，<span>留在这里。</span></h1>
+      <p>技术演示与生活片段的小视频合集。</p>
+    </div>
+    <a class="featured" href="{{ $featured.RelPermalink }}" data-platform="{{ $platform }}" aria-label="观看最新视频：{{ $featured.Title }}">
+      {{- if $cover }}<img src="{{ $cover }}" alt="" fetchpriority="high">{{ end }}
+      <span class="featured-shade"></span>
+      <span class="featured-info">
+        <span class="featured-label">最新收录</span>
+        <strong>{{ $featured.Title }}</strong>
+        <small>{{ $featured.Date.Format "2006.01.02" }}</small>
+      </span>
+      <span class="play-circle" aria-hidden="true">▶</span>
+    </a>
+  </section>
+  {{- end }}
+
+  <section class="collection">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">THE COLLECTION <span class="accent-slash">/</span> 视频合集</p>
+        <h2>最近更新<span class="accent-dot">.</span></h2>
+      </div>
+      <p>所有精彩，都在这里慢慢看。<br><span>{{ len $videos }} 个视频已收录</span></p>
+    </div>
+    <nav class="filters" aria-label="按平台浏览">
+      <a class="filter active" href="{{ site.Home.RelPermalink }}" aria-current="page">全部视频 <span>{{ len $videos }}</span></a>
+      <a class="filter" href="{{ "platforms/bilibili/" | relURL }}" data-platform="bilibili">Bilibili ↗</a>
+      <a class="filter" href="{{ "platforms/youtube/" | relURL }}" data-platform="youtube">YouTube ↗</a>
+    </nav>
+    <div class="video-grid">
+      {{- range $videos }}{{ partial "post-card.html" . }}{{ end }}
+    </div>
+  </section>
+</div>
+{{- end }}

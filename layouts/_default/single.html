@@ -1,0 +1,37 @@
+{{- define "main" }}
+<div class="container">
+{{- $isVideo := eq .Section "videos" }}
+{{- if $isVideo }}
+  {{- $platform := index .Params.platforms 0 }}
+  {{- $platformName := $platform }}{{ with index hugo.Data.platforms $platform }}{{ with .name }}{{ $platformName = . }}{{ end }}{{ end }}
+  <article class="video-detail">
+    <a href="{{ site.Home.RelPermalink }}" class="back-link">← 返回全部视频</a>
+    <header class="post-header">
+      <p class="eyebrow">NOW PLAYING <span class="accent-slash">/</span> 视频详情</p>
+      <h1>{{ .Title }}</h1>
+      <div class="post-meta"><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time><span data-platform="{{ $platform }}">{{ $platformName }}</span></div>
+    </header>
+    <div class="player">
+      {{- if eq $platform "bilibili" }}
+      <iframe src="https://player.bilibili.com/player.html?bvid={{ .Params.video_id }}&autoplay=0&high_quality=1&danmaku=0" title="{{ .Title }} 播放器" allowfullscreen loading="lazy"></iframe>
+      {{- else if eq $platform "youtube" }}
+      <iframe src="https://www.youtube.com/embed/{{ .Params.video_id }}" title="{{ .Title }} 播放器" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>
+      {{- end }}
+    </div>
+    <div class="prose">
+      {{ .Content }}
+    </div>
+    {{- if eq $platform "bilibili" }}
+    <a class="source-link" href="https://www.bilibili.com/video/{{ .Params.video_id }}/" target="_blank" rel="noopener noreferrer">播放器无法使用？前往 Bilibili 观看 ↗</a>
+    {{- else if eq $platform "youtube" }}
+    <a class="source-link" href="https://www.youtube.com/watch?v={{ .Params.video_id }}" target="_blank" rel="noopener noreferrer">播放器无法使用？前往 YouTube 观看 ↗</a>
+    {{- end }}
+  </article>
+{{- else }}
+  <article class="prose prose-about">
+    <h1>{{ .Title }}</h1>
+    {{ .Content }}
+  </article>
+{{- end }}
+</div>
+{{- end }}

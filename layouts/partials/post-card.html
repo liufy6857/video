@@ -1,0 +1,15 @@
+{{- $platform := index .Params.platforms 0 }}
+{{- $platformName := $platform }}{{ with index hugo.Data.platforms $platform }}{{ with .name }}{{ $platformName = . }}{{ end }}{{ end }}
+{{- $cover := "" }}{{ with .Resources.GetMatch "cover*" }}{{ $cover = .RelPermalink }}{{ end }}
+<a class="video-card" href="{{ .RelPermalink }}" data-platform="{{ $platform }}">
+  <div class="video-card-cover">
+    {{- if $cover }}<img src="{{ $cover }}" alt="" loading="lazy" decoding="async">{{ else }}<div class="video-card-cover-fallback" aria-hidden="true">▶</div>{{ end }}
+    <span class="video-card-play" aria-hidden="true">▶</span>
+    <span class="video-card-platform">{{ $platformName }}</span>
+  </div>
+  <div class="video-card-body">
+    <div class="video-card-meta"><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time><span>VIDEO</span></div>
+    <h3>{{ .Title }}</h3>
+    {{- with .Params.description }}<p>{{ . }}</p>{{ end }}
+  </div>
+</a>

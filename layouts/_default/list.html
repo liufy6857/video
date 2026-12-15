@@ -1,0 +1,39 @@
+{{- define "main" }}
+<div class="container">
+{{- if eq .Kind "term" }}
+  {{- $platformName := .Title }}{{ with index hugo.Data.platforms .Title }}{{ with .name }}{{ $platformName = . }}{{ end }}{{ end }}
+  <section class="collection">
+    <div class="section-heading">
+      <div>
+        <a href="{{ site.Home.RelPermalink }}" class="back-link">← 全部视频</a>
+        <h2>{{ $platformName }}<span class="accent-dot">.</span></h2>
+      </div>
+      <p>共 <span>{{ len .Pages }}</span> 个视频</p>
+    </div>
+    <div class="video-grid">
+      {{- range .Pages.ByDate.Reverse }}{{ partial "post-card.html" . }}{{ end }}
+    </div>
+  </section>
+{{- else if eq .Kind "taxonomy" }}
+  <section class="collection">
+    <div class="section-heading">
+      <div><h2>平台<span class="accent-dot">.</span></h2></div>
+      <p>按来源浏览全部视频</p>
+    </div>
+    <div class="video-grid">
+      {{- range .Pages }}
+      <a class="platform-card" href="{{ .RelPermalink }}">
+        {{- with index hugo.Data.platforms .Title }}{{ with .name }}<strong>{{ . }}</strong>{{ end }}{{ end }}
+        <span>{{ len .Pages }} 个视频</span>
+      </a>
+      {{- end }}
+    </div>
+  </section>
+{{- else }}
+  <article class="prose">
+    <h1>{{ .Title }}</h1>
+    {{ .Content }}
+  </article>
+{{- end }}
+</div>
+{{- end }}
