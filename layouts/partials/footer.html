@@ -6,5 +6,7 @@
       <a href="{{ site.Params.homeURL }}" target="_blank" rel="noopener">个人主页 ↗</a>
     </p>
     <p class="footer-copy">© {{ now.Year }} {{ site.Params.author | default site.Title }} · 记录瞬间，分享生活。</p>
+    <p class="footer-age">已运营 <span data-site-age>…</span></p>
   </div>
+  <script>(function(){try{var s=new Date("2020-04-14T00:00:00+08:00");var d=Math.floor((Date.now()-s.getTime())/864e5);var y=Math.floor(d/365);var e=document.querySelector("[data-site-age]");if(e)e.textContent="已运营 "+y+" 年 "+(d%365)+" 天";}catch(_){}})();</script>
 </footer>
